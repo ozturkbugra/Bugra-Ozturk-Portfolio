@@ -20647,6 +20647,58 @@ textarea.form-control {
   color: var(--default-color);
 }
 
+/* Compose (Quill) editör - tema uyumu */
+#composeModal .ql-toolbar.ql-snow,
+#composeModal .ql-container.ql-snow {
+  border-color: var(--border-color);
+}
+
+#composeModal .ql-toolbar.ql-snow {
+  border-top-left-radius: var(--bs-border-radius);
+  border-top-right-radius: var(--bs-border-radius);
+}
+
+#composeModal .ql-container.ql-snow {
+  border-bottom-left-radius: var(--bs-border-radius);
+  border-bottom-right-radius: var(--bs-border-radius);
+}
+
+#composeModal .ql-editor {
+  color: var(--default-color);
+}
+
+#composeModal .ql-editor.ql-blank::before {
+  color: var(--muted-color);
+  font-style: normal;
+}
+
+[data-theme=dark] #composeModal .ql-snow .ql-stroke {
+  stroke: var(--default-color);
+}
+
+[data-theme=dark] #composeModal .ql-snow .ql-fill {
+  fill: var(--default-color);
+}
+
+[data-theme=dark] #composeModal .ql-snow .ql-picker {
+  color: var(--default-color);
+}
+
+[data-theme=dark] #composeModal .ql-snow.ql-toolbar button:hover .ql-stroke,
+[data-theme=dark] #composeModal .ql-snow.ql-toolbar button.ql-active .ql-stroke {
+  stroke: var(--accent-color);
+}
+
+[data-theme=dark] #composeModal .ql-snow.ql-toolbar button:hover .ql-fill,
+[data-theme=dark] #composeModal .ql-snow.ql-toolbar button.ql-active .ql-fill {
+  fill: var(--accent-color);
+}
+
+[data-theme=dark] #composeModal .ql-picker-options {
+  background: var(--surface-color);
+  border-color: var(--border-color);
+}
+
 @media (max-width: 991.98px) {
   .email-message-meta {
     flex-wrap: wrap;

@@ -76,7 +76,7 @@
                     {
                         DateTime localMailDate = mail.Date;
 
-                        <div class="position-relative border-bottom border-translucent">
+                        <div class="position-relative">
                             <div class="email-item unread"
                                  data-sender-name="@mail.FromName"
                                  data-sender-mail="@mail.FromAddress"
@@ -94,7 +94,7 @@
                                     <div class="email-item-subject">@mail.Subject</div>
                                     <div class="email-item-preview">@mail.Snippet</div>
                                 </div>
-                                <div class="d-none-mail-body d-none">@Html.Raw(mail.Body)</div>
+                                <template class="d-none-mail-body">@Html.Raw(mail.Body)</template>
                             </div>
 
                             <div class="d-none-mail-attachments d-none">
@@ -197,11 +197,31 @@
         let emailQuill;
         const composeModalInstance = new bootstrap.Modal(document.getElementById('composeModal'));
 
+        function initEmailQuill() {
+            if (emailQuill) return;
+            if (typeof Quill === 'undefined') {
+                console.error('Quill kütüphanesi yüklenemedi.');
+                return;
+            }
+            try {
+                emailQuill = new Quill('#emailQuillEditor', {
+                    theme: 'snow',
+                    placeholder: 'Mesajınızı buraya yazın',
+                    modules: { toolbar: [['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['clean']] }
+                });
+            } catch (err) {
+                console.error('Quill editör başlatılamadı:', err);
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
-            emailQuill = new Quill('#emailQuillEditor', {
-                theme: 'snow',
-                placeholder: 'Mesajınızı buraya yazın',
-                modules: { toolbar: [['bold', 'italic', 'underline'], [{ 'list': 'ordered'}, { 'list': 'bullet' }], ['clean']] }
+            initEmailQuill();
+
+            // Modal her açıldığında editörün var olduğundan emin ol (gizli elemanda init sorunlarına karşı)
+            const composeModalEl = document.getElementById('composeModal');
+            composeModalEl.addEventListener('shown.bs.modal', function () {
+                initEmailQuill();
+                if (emailQuill) emailQuill.focus();
             });
 
             const emailItems = document.querySelectorAll('.email-item');
@@ -221,7 +241,8 @@
                     const date = this.getAttribute('data-date');
 
                     const parentNode = this.parentElement;
-                    const fullBodyHTML = parentNode.querySelector('.d-none-mail-body').innerHTML;
+                    const bodyEl = parentNode.querySelector('.d-none-mail-body');
+                    const fullBodyHTML = bodyEl ? bodyEl.innerHTML : "";
                     const attachmentsJson = parentNode.querySelector('.d-none-mail-attachments')?.innerHTML;
 
                     document.getElementById('viewSubject').textContent = subject;
@@ -300,12 +321,37 @@
                     });
                 });
             }
+
+            const emailSidebar = document.getElementById('emailSidebar');
+            const emailSidebarOverlay = document.getElementById('emailSidebarOverlay');
+            const emailSidebarToggle = document.getElementById('emailSidebarToggle');
+            const emailSidebarClose = document.getElementById('emailSidebarClose');
+
+            function openEmailSidebar() {
+                emailSidebar.classList.add('show');
+                emailSidebarOverlay.classList.add('show');
+                document.body.classList.add('email-sidebar-open');
+            }
+
+            function closeEmailSidebar() {
+                emailSidebar.classList.remove('show');
+                emailSidebarOverlay.classList.remove('show');
+                document.body.classList.remove('email-sidebar-open');
+            }
+
+            if (emailSidebarToggle) emailSidebarToggle.addEventListener('click', openEmailSidebar);
+            if (emailSidebarClose) emailSidebarClose.addEventListener('click', closeEmailSidebar);
+            if (emailSidebarOverlay) emailSidebarOverlay.addEventListener('click', closeEmailSidebar);
         });
 
         function submitComposeForm() {
             const form = document.getElementById('composeForm');
             const to = document.getElementById('composeTo').value.trim();
             const subject = document.getElementById('composeSubject').value.trim();
+            if (!emailQuill) {
+                alert('Editör yüklenemedi, sayfayı yenileyin aga.');
+                return;
+            }
             const quillHtml = emailQuill.root.innerHTML;
 
             if (!to || !subject || quillHtml === '<p><br></p>' || quillHtml.trim() === '') {
@@ -351,8 +397,9 @@
             document.getElementById('composeTo').value = currentSenderMail;
             document.getElementById('composeSubject').value = currentSubject.startsWith("Re:") ? currentSubject : "Re: " + currentSubject;
 
-            emailQuill.root.innerHTML = "<br><br>-------------------<br>Yanıtlanan Mesaj:<br>";
             composeModalInstance.show();
+            initEmailQuill();
+            if (emailQuill) emailQuill.root.innerHTML = "<br><br>-------------------<br>Yanıtlanan Mesaj:<br>";
         }
     </script>
 }

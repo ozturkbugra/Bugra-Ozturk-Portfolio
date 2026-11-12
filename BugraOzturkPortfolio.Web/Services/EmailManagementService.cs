@@ -123,10 +123,13 @@ namespace BugraOzturkPortfolio.Web.Services
             var bodyBuilder = new BodyBuilder { HtmlBody = htmlMessage };
             emailMessage.Body = bodyBuilder.ToMessageBody();
 
+            int smtpPort = int.Parse(_config["EmailSettings:SmtpPort"]);
+            var smtpSecurity = smtpPort == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
+
             using (var smtpClient = new SmtpClient())
             {
                 smtpClient.ServerCertificateValidationCallback = (s, c, h, e) => true;
-                await smtpClient.ConnectAsync(_config["EmailSettings:SmtpServer"], int.Parse(_config["EmailSettings:SmtpPort"]), SecureSocketOptions.StartTlsWhenAvailable);
+                await smtpClient.ConnectAsync(_config["EmailSettings:SmtpServer"], smtpPort, smtpSecurity);
                 await smtpClient.AuthenticateAsync(_config["EmailSettings:EmailAddress"], _config["EmailSettings:Password"]);
                 await smtpClient.SendAsync(emailMessage);
                 await smtpClient.DisconnectAsync(true);
