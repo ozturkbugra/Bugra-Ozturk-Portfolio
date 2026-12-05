@@ -123,6 +123,29 @@ namespace BugraOzturkPortfolio.Web.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> AddGalleryImages(Guid projectId, List<IFormFile> galleryFiles)
+        {
+            try
+            {
+                if (galleryFiles == null || galleryFiles.Count == 0)
+                    return Json(new { success = false, message = "Lütfen en az bir görsel seçiniz!" });
+
+                var webRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                var uploadedPaths = await FileHelper.UploadMultipleImagesAsync(galleryFiles, webRootPath, "uploads/projects/gallery");
+
+                if (uploadedPaths.Count == 0)
+                    return Json(new { success = false, message = "Görseller yüklenemedi!" });
+
+                var result = await _projectService.AddProjectGalleryImagesAsync(projectId, uploadedPaths);
+                return Json(new { success = result.Success, message = result.Message });
+            }
+            catch (Exception)
+            {
+                return Json(new { success = false, message = "Toplu yükleme sırasında sistem hatası oluştu!" });
+            }
+        }
+
+        [HttpPost]
         public async Task<IActionResult> DeleteGalleryImage(Guid imageId)
         {
             var result = await _projectService.DeleteProjectGalleryImageAsync(imageId);

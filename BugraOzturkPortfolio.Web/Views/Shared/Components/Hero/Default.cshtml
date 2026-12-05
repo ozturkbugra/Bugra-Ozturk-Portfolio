@@ -1,67 +1,112 @@
 ﻿@model About
 
-<section id="hero" class="hero section">
-    <div class="background-elements">
-        <div class="bg-circle circle-1"></div>
-        <div class="bg-circle circle-2"></div>
+<section id="hero" class="ed-hero">
+    <div class="ed-hero-terminal-bg" aria-hidden="true">
+        <div class="ed-terminal-window">
+            <div class="ed-terminal-header">
+                <span class="ed-term-dot"></span>
+                <span class="ed-term-dot"></span>
+                <span class="ed-term-dot"></span>
+                <span class="ed-term-title">Program.cs — Microsoft Visual Studio</span>
+            </div>
+            <pre class="ed-terminal-body"><code id="heroTerminalCode"></code><span class="ed-term-cursor">▌</span></pre>
+        </div>
     </div>
-
-    <div class="hero-content">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6" data-aos="fade-right" data-aos-delay="100">
-                    <div class="hero-text">
-                        @if (Model != null)
-                        {
-                            <h1>Buğra <span class="accent-text">ÖZTÜRK</span></h1>
-                            <p class="lead"><span class="typed" data-typed-items="@Model.Title"></span></p>
-                        }
-                        else
-                        {
-                            <h1>Buğra <span class="accent-text">ÖZTÜRK</span></h1>
-                            <p class="lead"><span class="typed" data-typed-items="Full Stack .NET Developer, Software Architect"></span></p>
-                        }
-
-                        <div class="hero-actions">
-                            <a href="/portfolyo" class="btn btn-primary">Çalışmalarımı Gör</a>
-                            <a href="/iletisim" class="btn btn-outline">İletişime Geç</a>
-                        </div>
-
-                        <div class="social-links">
-                            @if (Model != null)
+    <div class="ed-container position-relative" style="z-index: 2;">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7">
+                <div class="ed-hero-card">
+                @if (Model != null && (!string.IsNullOrWhiteSpace(Model.Address) || !string.IsNullOrWhiteSpace(Model.HeroBadgeText)))
+                {
+                    <div class="ed-status-pill">
+                        <span class="ed-status-dot"></span>
+                        <span>
+                            @if (!string.IsNullOrWhiteSpace(Model.Address) && !string.IsNullOrWhiteSpace(Model.HeroBadgeText))
                             {
-                                if (!string.IsNullOrEmpty(Model.LinkedinUrl))
-                                {
-                                    <a href="@Model.LinkedinUrl" target="_blank"><i class="bi bi-linkedin"></i></a>
-                                }
-                                if (!string.IsNullOrEmpty(Model.GithubUrl))
-                                {
-                                    <a href="@Model.GithubUrl" target="_blank"><i class="bi bi-github"></i></a>
-                                }
-                                if (!string.IsNullOrEmpty(Model.TwitterUrl))
-                                {
-                                    <a href="@Model.TwitterUrl" target="_blank"><i class="bi bi-twitter-x"></i></a>
-                                }
-                                if (!string.IsNullOrEmpty(Model.InstagramUrl))
-                                {
-                                    <a href="@Model.InstagramUrl" target="_blank"><i class="bi bi-instagram"></i></a>
-                                }
-                                if (!string.IsNullOrEmpty(Model.FacebookUrl))
-                                {
-                                    <a href="@Model.FacebookUrl" target="_blank"><i class="bi bi-facebook"></i></a>
-                                }
+                                @($"{Model.Address} · {Model.HeroBadgeText}")
                             }
-                        </div>
+                            else
+                            {
+                                @(Model.HeroBadgeText ?? Model.Address)
+                            }
+                        </span>
                     </div>
+                }
+
+                <h1 class="ed-hero-title">@(Model != null && !string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : "Buğra Öztürk")</h1>
+
+                @if (Model != null && !string.IsNullOrWhiteSpace(Model.Title))
+                {
+                    <div class="ed-hero-role">@Model.Title</div>
+                }
+
+                @if (Model != null && !string.IsNullOrWhiteSpace(Model.HeroShortDescription))
+                {
+                    <p class="ed-hero-desc">@Model.HeroShortDescription</p>
+                }
+
+                <div class="ed-hero-actions">
+                    <a href="/portfolyo" class="ed-btn-primary">
+                        Projeleri İncele <i class="bi bi-arrow-right"></i>
+                    </a>
+                    @if (Model != null && !string.IsNullOrWhiteSpace(Model.CvUrl))
+                    {
+                        <a href="@Model.CvUrl" target="_blank" class="ed-btn-secondary">
+                            <i class="bi bi-download"></i> Özgeçmişi İndir
+                        </a>
+                    }
+                    <a href="/iletisim" class="ed-btn-secondary">
+                        İletişime Geç
+                    </a>
                 </div>
 
-                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
-                    <div class="hero-visual">
-                        <div class="profile-container">
-                            <div class="profile-background"></div>
-                            <img src="@(Model != null && !string.IsNullOrEmpty(Model.ImageUrl) ? Model.ImageUrl : "/Admin/assets/img/profile-img.webp")" alt="Buğra Öztürk" class="profile-image" style="object-fit: cover;">
-                        </div>
+                @if (Model != null)
+                {
+                    <div class="ed-social-row">
+                        @if (!string.IsNullOrWhiteSpace(Model.LinkedinUrl))
+                        {
+                            <a href="@Model.LinkedinUrl" target="_blank" class="ed-social-icon" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.GithubUrl))
+                        {
+                            <a href="@Model.GithubUrl" target="_blank" class="ed-social-icon" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.TwitterUrl))
+                        {
+                            <a href="@Model.TwitterUrl" target="_blank" class="ed-social-icon" aria-label="X / Twitter"><i class="bi bi-twitter-x"></i></a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.InstagramUrl))
+                        {
+                            <a href="@Model.InstagramUrl" target="_blank" class="ed-social-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Email))
+                        {
+                            <a href="mailto:@Model.Email" class="ed-social-icon" aria-label="E-posta"><i class="bi bi-envelope"></i></a>
+                        }
                     </div>
+                }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="ed-hero-portrait-wrap">
+                    <img src="@(Model != null && !string.IsNullOrWhiteSpace(Model.ImageUrl) ? Model.ImageUrl : "/Admin/assets/img/profile-img.webp")"
+                         alt="@(Model?.FullName ?? "Profil Fotoğrafı")"
+                         class="ed-hero-portrait" />
+
+                    @if (Model != null && (!string.IsNullOrWhiteSpace(Model.HeroTechSummary) || !string.IsNullOrWhiteSpace(Model.HeroExperienceSummary)))
+                    {
+                        <div class="ed-hero-meta-chip">
+                            @if (!string.IsNullOrWhiteSpace(Model.HeroTechSummary))
+                            {
+                                <span class="font-mono" style="color: var(--text-primary); font-weight: 600;">@Model.HeroTechSummary</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model.HeroExperienceSummary))
+                            {
+                                <span class="font-mono" style="color: var(--accent);">@Model.HeroExperienceSummary</span>
+                            }
+                        </div>
+                    }
                 </div>
             </div>
         </div>

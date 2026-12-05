@@ -1,37 +1,161 @@
 ﻿<script src="~/UI/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="~/UI/assets/vendor/aos/aos.js"></script>
-<script src="~/UI/assets/vendor/typed.js/typed.umd.js"></script>
-<script src="~/UI/assets/vendor/purecounter/purecounter_vanilla.js"></script>
-<script src="~/UI/assets/vendor/waypoints/noframework.waypoints.js"></script>
-<script src="~/UI/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
-<script src="~/UI/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
 <script src="~/UI/assets/vendor/glightbox/js/glightbox.min.js"></script>
 <script src="~/UI/assets/vendor/swiper/swiper-bundle.min.js"></script>
 
-<script src="~/UI/assets/js/main.js"></script>
-
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-    const cookieBar = document.getElementById("cookieNoticeBar");
-    const acceptBtn = document.getElementById("btnAcceptCookies");
+        // 1. Dark / Light Theme Toggle (default: dark)
+        const themeBtn = document.getElementById("themeToggleBtn");
+        if (themeBtn) {
+            themeBtn.addEventListener("click", function () {
+                const current = document.documentElement.getAttribute("data-theme") || "dark";
+                const next = current === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", next);
+                localStorage.setItem("portfolio_theme", next);
+            });
+        }
 
-    if (cookieBar && acceptBtn) {
-    const lastAccepted = localStorage.getItem("cookie_accepted_date");
-    const oneWeek = 7 * 24 * 60 * 60 * 1000;
+        // 2. Mobile Drawer Toggle
+        const mobileBtn = document.getElementById("mobileMenuBtn");
+        const mobileDrawer = document.getElementById("mobileDrawer");
+        if (mobileBtn && mobileDrawer) {
+            mobileBtn.addEventListener("click", function () {
+                const isOpen = mobileDrawer.classList.toggle("open");
+                mobileBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+                const icon = mobileBtn.querySelector("i");
+                if (icon) {
+                    icon.classList.toggle("bi-list", !isOpen);
+                    icon.classList.toggle("bi-x", isOpen);
+                }
+            });
 
-    if (!lastAccepted || (new Date().getTime() - parseInt(lastAccepted)) > oneWeek) {
-    cookieBar.style.display = "block";
-    }
+            mobileDrawer.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    mobileDrawer.classList.remove("open");
+                    mobileBtn.setAttribute("aria-expanded", "false");
+                });
+            });
+        }
 
-    acceptBtn.addEventListener("click", function () {
-    localStorage.setItem("cookie_accepted_date", new Date().getTime().toString());
+        // 3. Scroll-top Button
+        const scrollTop = document.getElementById("scroll-top");
+        if (scrollTop) {
+            function toggleScrollTop() {
+                if (window.scrollY > 150) {
+                    scrollTop.classList.add("active");
+                } else {
+                    scrollTop.classList.remove("active");
+                }
+            }
+            window.addEventListener("scroll", toggleScrollTop);
+            toggleScrollTop();
+            scrollTop.addEventListener("click", function (e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        }
 
-    cookieBar.style.transition = "opacity 0.4s ease";
-    cookieBar.style.opacity = "0";
-    setTimeout(() => {
-    cookieBar.style.display = "none";
-    }, 400);
-    });
-    }
+        // 4. GLightbox
+        if (typeof GLightbox !== "undefined") {
+            GLightbox({ selector: ".glightbox" });
+        }
+
+        // 5. Vanilla Portfolio Category Filters (no absolute positioning overlap)
+        const filterBar = document.getElementById("portfolioFilterBar");
+        const portfolioGrid = document.getElementById("portfolioGrid");
+        if (filterBar && portfolioGrid) {
+            const items = portfolioGrid.querySelectorAll(".ed-portfolio-item");
+            filterBar.querySelectorAll("li").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const active = filterBar.querySelector(".filter-active");
+                    if (active) active.classList.remove("filter-active");
+                    this.classList.add("filter-active");
+
+                    const filterVal = this.getAttribute("data-filter");
+                    items.forEach(function (item) {
+                        if (filterVal === "*" || item.classList.contains(filterVal)) {
+                            item.classList.remove("d-none");
+                            item.classList.add("d-flex");
+                        } else {
+                            item.classList.add("d-none");
+                            item.classList.remove("d-flex");
+                        }
+                    });
+                });
+            });
+        }
+
+        // 6. Swiper Sliders
+        if (typeof Swiper !== "undefined") {
+            document.querySelectorAll(".init-swiper").forEach(function (swiperEl) {
+                const configEl = swiperEl.querySelector(".swiper-config");
+                if (!configEl) return;
+                const config = JSON.parse(configEl.innerHTML.trim());
+                new Swiper(swiperEl, config);
+            });
+        }
+
+        // 7. Cookie Notice Bar
+        const cookieBar = document.getElementById("cookieNoticeBar");
+        const acceptBtn = document.getElementById("btnAcceptCookies");
+        if (cookieBar && acceptBtn) {
+            const lastAccepted = localStorage.getItem("cookie_accepted_date");
+            const oneWeek = 7 * 24 * 60 * 60 * 1000;
+            if (!lastAccepted || (Date.now() - parseInt(lastAccepted, 10)) > oneWeek) {
+                cookieBar.style.display = "block";
+            }
+            acceptBtn.addEventListener("click", function () {
+                localStorage.setItem("cookie_accepted_date", Date.now().toString());
+                cookieBar.style.display = "none";
+            });
+        }
+        // 8. Hero Background Terminal Typing Effect
+        const termEl = document.getElementById("heroTerminalCode");
+        if (termEl) {
+            const codeLines = [
+                "using Microsoft.AspNetCore.Authentication.JwtBearer;",
+                "using Microsoft.IdentityModel.Tokens;",
+                "using System.Text;",
+                "",
+                "var builder = WebApplication.CreateBuilder(args);",
+                "var jwtKey = Encoding.UTF8.GetBytes(builder.Configuration[\"Jwt:SecretKey\"]!);",
+                "",
+                "builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)",
+                "    .AddJwtBearer(options => {",
+                "        options.TokenValidationParameters = new TokenValidationParameters {",
+                "            ValidateIssuer = true,",
+                "            ValidateAudience = true,",
+                "            ValidateLifetime = true,",
+                "            ValidateIssuerSigningKey = true,",
+                "            IssuerSigningKey = new SymmetricSecurityKey(jwtKey)",
+                "        };",
+                "    });",
+                "",
+                "builder.Services.AddAuthorization();",
+                "var app = builder.Build();",
+                "app.UseHttpsRedirection();",
+                "app.UseAuthentication();",
+                "app.UseAuthorization();",
+                "app.MapControllers();",
+                "await app.RunAsync();"
+            ];
+            const fullText = codeLines.join("\n");
+            let idx = Math.min(180, fullText.length);
+
+            function typeNext() {
+                if (idx <= fullText.length) {
+                    termEl.textContent = fullText.slice(0, idx);
+                    idx++;
+                    setTimeout(typeNext, idx < fullText.length && fullText[idx - 1] === "\n" ? 120 : 14);
+                } else {
+                    setTimeout(function () {
+                        idx = 0;
+                        termEl.textContent = "";
+                        typeNext();
+                    }, 3500);
+                }
+            }
+            typeNext();
+        }
     });
 </script>

@@ -1,40 +1,32 @@
 ﻿@model List<IGrouping<string, Skill>>
 
-<section id="skills" class="skills section">
-    <div class="container section-title" data-aos="fade-up">
-        <h2>Yetenekler</h2>
-        <p>Geliştirdiğim projelerde kullandığım mimari, teknoloji ve programlama dilleri</p>
-    </div>
+<section id="skills" class="ed-section">
+    <div class="ed-container">
+        <div class="ed-section-head">
+            <div class="ed-section-kicker">02 / TEKNİK YETKİNLİKLER</div>
+            <h2 class="ed-section-title">Kullandığım Teknolojiler &amp; Mimari</h2>
+            <p class="ed-section-subtitle">Geliştirdiğim kurumsal ve bireysel projelerde aktif olarak kullandığım teknoloji yığını.</p>
+        </div>
 
-    <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row">
+        <div class="row gy-4">
             @if (Model != null && Model.Any())
             {
-                int delayCounter = 200;
-
                 foreach (var group in Model)
                 {
-                    <div class="col-lg-6 mb-4">
-                        <div class="skills-category" data-aos="fade-up" data-aos-delay="@delayCounter">
-                            <h3>@group.Key</h3>
-                            <div class="skills-animation">
+                    <div class="col-lg-6">
+                        <div class="ed-card ed-skill-card">
+                            <div class="ed-skill-card-title">
+                                <span>@group.Key</span>
+                                <span class="ed-skill-count">@group.Count() teknoloji</span>
+                            </div>
+                            <div class="ed-tech-pills">
                                 @foreach (var skill in group)
                                 {
-                                    <div class="skill-item">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <h4>@skill.Title</h4>
-                                            <span class="skill-percentage">@skill.Percentage%</span>
-                                        </div>
-                                        <div class="progress">
-                                            <div class="progress-bar" role="progressbar" style="width: @skill.Percentage%" aria-valuenow="@skill.Percentage" aria-valuemin="0" aria-valuemax="100"></div>
-                                        </div>
-                                    </div>
+                                    <span class="ed-tech-pill">@skill.Title</span>
                                 }
                             </div>
                         </div>
                     </div>
-
-                    delayCounter += 100;
                 }
             }
         </div>

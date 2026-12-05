@@ -37,7 +37,12 @@ namespace BugraOzturkPortfolio.Business.Concrete
                 var existData = await repo.GetByIdAsync(model.Id);
                 if (existData == null) return (false, "Güncellenecek kayıt bulunamadı!");
 
+                existData.FullName = model.FullName;
                 existData.Title = model.Title;
+                existData.HeroBadgeText = model.HeroBadgeText;
+                existData.HeroShortDescription = model.HeroShortDescription;
+                existData.HeroTechSummary = model.HeroTechSummary;
+                existData.HeroExperienceSummary = model.HeroExperienceSummary;
                 existData.Description = model.Description;
                 existData.Email = model.Email;
                 existData.Phone = model.Phone;

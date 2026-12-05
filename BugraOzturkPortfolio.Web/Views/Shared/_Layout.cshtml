@@ -1,26 +1,37 @@
-﻿<!DOCTYPE html>
-<html lang="tr">
+﻿@inject BugraOzturkPortfolio.Business.Abstract.IAboutService AboutService
+@{
+    var layoutAbout = await AboutService.GetAboutDataAsync();
+    var footerName = !string.IsNullOrWhiteSpace(layoutAbout?.FullName) ? layoutAbout.FullName : "Buğra Öztürk";
+    var footerTitle = !string.IsNullOrWhiteSpace(layoutAbout?.Title) ? layoutAbout.Title : "";
+}
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
 <head>
+    <script>
+        (function () {
+            var saved = localStorage.getItem('portfolio_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
+
     @await Component.InvokeAsync("Head")
 
     <link href="https://fonts.googleapis.com" rel="preconnect">
     <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&family=Nunito:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link href="~/UI/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="~/UI/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-    <link href="~/UI/assets/vendor/aos/aos.css" rel="stylesheet">
     <link href="~/UI/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
     <link href="~/UI/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
 
-    <link href="~/UI/assets/css/main.css" rel="stylesheet">
-    <link href="~/UI/assets/css/custom-ui.css" rel="stylesheet">
+    <link href="~/UI/assets/css/editorial.css" rel="stylesheet">
 
     @await RenderSectionAsync("Styles", required: false)
 
     @await Component.InvokeAsync("SiteScript", new { position = BugraOzturkPortfolio.Entities.Concrete.ScriptPosition.Header })
 </head>
-<body class="index-page">
+<body>
     @await Component.InvokeAsync("SiteScript", new { position = BugraOzturkPortfolio.Entities.Concrete.ScriptPosition.BodyStart })
 
     @await Component.InvokeAsync("Header")
@@ -29,38 +40,36 @@
         @RenderBody()
     </main>
 
-    <footer id="footer" class="footer position-relative">
-        <div class="container">
-            <div class="copyright text-center">
-                <p>© @DateTime.Now.Year <strong class="px-1 sitename">Buğra Öztürk</strong> <span>Tüm Hakları Saklıdır.</span></p>
-            </div>
+    <footer id="footer" class="ed-footer">
+        <div class="ed-container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <p class="mb-0">© @DateTime.Now.Year <strong style="color: var(--text-primary);">@footerName</strong> — Tüm Hakları Saklıdır.</p>
+            @if (!string.IsNullOrWhiteSpace(footerTitle))
+            {
+                <span class="font-mono" style="font-size: 12.5px;">@footerTitle</span>
+            }
         </div>
     </footer>
 
-    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-
-    <div id="preloader"></div>
-
-  
+    <a href="#" id="scroll-top" class="ed-scroll-top" aria-label="Yukarı çık">
+        <i class="bi bi-arrow-up-short"></i>
+    </a>
 
     @await RenderSectionAsync("Scripts", required: false)
 
     @await Component.InvokeAsync("SiteScript", new { position = BugraOzturkPortfolio.Entities.Concrete.ScriptPosition.BodyEnd })
 
-    <div id="cookieNoticeBar" class="bg-dark text-white py-3 position-fixed bottom-0 start-0 w-100" style="z-index: 9999; display: none; box-shadow: 0 -5px 15px rgba(0,0,0,0.15);">
-        <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
-            <div class="text-center text-md-start small">
-                <i class="bi bi-shield-check text-success me-2 fs-5 align-middle"></i>
-                Sitemde, ziyaretçi trafiğini anonim olarak analiz etmek ve kullanıcı deneyimini artırmak adına çerezler kullanılmaktadır. Sitemi kullanmaya devam ederek gizlilik politikamızı kabul etmiş sayılırsınız.
+    <div id="cookieNoticeBar" style="display: none;">
+        <div class="d-flex flex-column gap-3">
+            <div class="small" style="line-height: 1.55;">
+                <i class="bi bi-shield-check me-2" style="color: var(--status-green);"></i>
+                Ziyaretçi trafiğini anonim olarak analiz etmek ve deneyimi iyileştirmek için çerezler kullanılmaktadır.
             </div>
-            <div class="text-nowrap">
-                <button type="button" id="btnAcceptCookies" class="btn btn-light btn-sm fw-bold px-4">Anladım</button>
+            <div class="d-flex justify-content-end">
+                <button type="button" id="btnAcceptCookies" class="ed-btn-primary py-2 px-3" style="font-size: 13px;">Anladım</button>
             </div>
         </div>
     </div>
 
     @await Component.InvokeAsync("LayoutScript")
-
-
 </body>
 </html>

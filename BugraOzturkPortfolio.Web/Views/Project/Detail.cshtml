@@ -1,55 +1,61 @@
-﻿
-
-@model ProjectDetailViewModel
+﻿@model ProjectDetailViewModel
 
 @{
     ViewData["Title"] = Model.Project.Title;
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-title dark-background">
-    <div class="container d-lg-flex justify-content-between align-items-center">
-        <h1 class="mb-2 mb-lg-0">@Model.Project.Title</h1>
-        <nav class="breadcrumbs">
-            <ol>
-                <li><a href="/">Anasayfa</a></li>
-                <li class="current">Proje Detayları</li>
-            </ol>
-        </nav>
-    </div>
-</div>
+<section class="ed-page-header">
+    <div class="ed-container">
+        <div class="ed-breadcrumb">
+            <a href="/" style="color: var(--text-muted);">Anasayfa</a>
+            <span>/</span>
+            <a href="/portfolyo" style="color: var(--text-muted);">Portfolyo</a>
+            <span>/</span>
+            <span style="color: var(--accent);">@Model.Project.Title</span>
+        </div>
 
-<section id="portfolio-details" class="portfolio-details section">
-    <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <h1 class="mb-0" style="font-size: clamp(1.75rem, 3vw, 2.4rem); font-weight: 800;">@Model.Project.Title</h1>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var cat in Model.Categories)
+                {
+                    <span class="ed-project-tag">@cat.Name</span>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ed-section" style="border-top: none; padding-top: 40px;">
+    <div class="ed-container">
         <div class="row gy-4">
             <div class="col-lg-8">
-                <div class="portfolio-details-slider swiper init-swiper">
+                <div class="ed-detail-slider swiper init-swiper">
                     <script type="application/json" class="swiper-config">
-                                            {
-                                              "loop": true,
-                                              "speed": 600,
-                                              "autoplay": {
-                                                "delay": 5000
-                                              },
-                                              "slidesPerView": "auto",
-                                              "pagination": {
-                                                "el": ".swiper-pagination",
-                                                "type": "bullets",
-                                                "clickable": true
-                                              }
-                                            }
+                        {
+                          "loop": true,
+                          "speed": 500,
+                          "autoplay": { "delay": 5000 },
+                          "slidesPerView": 1,
+                          "pagination": {
+                            "el": ".swiper-pagination",
+                            "type": "bullets",
+                            "clickable": true
+                          }
+                        }
                     </script>
 
                     <div class="swiper-wrapper align-items-center">
                         <div class="swiper-slide">
-                            <img src="@Model.Project.CoverImageUrl" alt="@Model.Project.Title" class="img-fluid">
+                            <img src="@Model.Project.CoverImageUrl" alt="@Model.Project.Title" />
                         </div>
                         @if (Model.Project.ProjectImages != null && Model.Project.ProjectImages.Any())
                         {
                             foreach (var img in Model.Project.ProjectImages)
                             {
                                 <div class="swiper-slide">
-                                    <img src="@img.ImageUrl" alt="@Model.Project.Title" class="img-fluid">
+                                    <img src="@img.ImageUrl" alt="@Model.Project.Title" />
                                 </div>
                             }
                         }
@@ -59,53 +65,71 @@
             </div>
 
             <div class="col-lg-4">
-                <div class="portfolio-info" data-aos="fade-left" data-aos-delay="200">
-                    <h3>Proje Bilgileri</h3>
-                    <ul>
-                        <li><strong>Kategori</strong>: @(string.Join(", ", Model.Categories.Select(c => c.Name)))</li>
+                <div class="ed-card h-100">
+                    <h3 class="mb-3" style="font-size: 18px; font-weight: 700;">Proje Bilgileri</h3>
+                    <ul class="ed-meta-list">
+                        <li>
+                            <strong>Kategori</strong>
+                            <span>@(Model.Categories.Any() ? string.Join(", ", Model.Categories.Select(c => c.Name)) : "Genel")</span>
+                        </li>
                         @if (!string.IsNullOrEmpty(Model.Project.Client))
                         {
-                            <li><strong>Müşteri / İstemci</strong>: @Model.Project.Client</li>
+                            <li>
+                                <strong>Müşteri / İstemci</strong>
+                                <span>@Model.Project.Client</span>
+                            </li>
                         }
                         @if (Model.Project.ProjectDate.HasValue)
                         {
-                            <li><strong>Proje Tarihi</strong>: @Model.Project.ProjectDate.Value.ToString("dd MMMM yyyy")</li>
+                            <li>
+                                <strong>Proje Tarihi</strong>
+                                <span>@Model.Project.ProjectDate.Value.ToString("dd MMMM yyyy")</span>
+                            </li>
                         }
                         @if (!string.IsNullOrEmpty(Model.Project.ProjectUrl))
                         {
-                            <li><strong>Proje URL</strong>: <a href="@Model.Project.ProjectUrl" target="_blank">@Model.Project.ProjectUrl.Replace("https://", "")</a></li>
+                            <li>
+                                <strong>Canlı URL</strong>
+                                <a href="@Model.Project.ProjectUrl" target="_blank">@Model.Project.ProjectUrl.Replace("https://", "")</a>
+                            </li>
                         }
                         @if (!string.IsNullOrEmpty(Model.Project.GithubUrl))
                         {
-                            <li><strong>GitHub</strong>: <a href="@Model.Project.GithubUrl" target="_blank">Kaynak Kodu</a></li>
+                            <li>
+                                <strong>GitHub</strong>
+                                <a href="@Model.Project.GithubUrl" target="_blank"><i class="bi bi-github me-1"></i>Kaynak Kodu</a>
+                            </li>
                         }
                     </ul>
                 </div>
             </div>
 
-            <div class="col-lg-12">
-                <div class="portfolio-description" data-aos="fade-up" data-aos-delay="300">
-                    <h2>Proje Genel Bakış</h2>
-                    <div class="mb-4" style="white-space: pre-line;">
+            <div class="col-12 mt-4">
+                <div class="ed-card">
+                    <h2 class="mb-3" style="font-size: 20px; font-weight: 700;">Proje Genel Bakış</h2>
+                    <div class="ed-about-prose" style="white-space: pre-line;">
                         @Html.Raw(Model.Project.FullDescription)
                     </div>
 
                     @if (Model.ProjectFeatures != null && Model.ProjectFeatures.Any())
                     {
-                        <div class="features mt-4">
-                            <h3>Öne Çıkan Teknik Özellikler</h3>
-                            <div class="row gy-3">
-                                @foreach (var feature in Model.ProjectFeatures)
-                                {
-                                    <div class="col-md-6">
-                                        <div class="feature-item" data-aos="fade-up" data-aos-delay="400">
-                                            <i class="@feature.IconClass"></i>
-                                            <h4>@feature.Title</h4>
-                                            <p>@feature.Description</p>
+                        <hr class="my-4" style="border-color: var(--border-subtle);" />
+                        <h3 class="mb-3" style="font-size: 18px; font-weight: 700;">Öne Çıkan Teknik Özellikler</h3>
+                        <div class="row gy-3">
+                            @foreach (var feature in Model.ProjectFeatures)
+                            {
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <i class="@(string.IsNullOrWhiteSpace(feature.IconClass) ? "bi bi-check2-circle" : feature.IconClass)" style="color: var(--accent); font-size: 20px;"></i>
+                                            <div>
+                                                <h4 class="mb-1" style="font-size: 15.5px; font-weight: 700;">@feature.Title</h4>
+                                                <p class="mb-0 small" style="color: var(--text-secondary);">@feature.Description</p>
+                                            </div>
                                         </div>
                                     </div>
-                                }
-                            </div>
+                                </div>
+                            }
                         </div>
                     }
                 </div>

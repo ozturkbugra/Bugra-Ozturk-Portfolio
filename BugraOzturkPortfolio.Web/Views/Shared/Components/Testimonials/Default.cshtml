@@ -1,44 +1,35 @@
 ﻿@model List<Testimonial>
+
 @if (Model != null && Model.Any())
-            {
-<section id="testimonials" class="testimonials section light-background">
-    <div class="container section-title" data-aos="fade-up">
-        <h2>Referanslar</h2>
-    </div>
+{
+    <section id="testimonials" class="ed-section">
+        <div class="ed-container">
+            <div class="ed-section-head">
+                <div class="ed-section-kicker">06 / REFERANSLAR</div>
+                <h2 class="ed-section-title">Birlikte Çalıştığım Kişiler</h2>
+            </div>
 
-    <div class="container">
-        <div class="testimonial-masonry">
-            
-                @{int delayCounter = 0;
-
-                foreach (var item in Model)
+            <div class="row gy-4">
+                @foreach (var item in Model)
                 {
-                    string highlightClass = item.Comment != null && item.Comment.Length > 120 ? "highlight" : string.Empty;
-
-                    <div class="testimonial-item @highlightClass" data-aos="fade-up" data-aos-delay="@delayCounter">
-                        <div class="testimonial-content">
-                            <div class="quote-pattern">
-                                <i class="bi bi-quote"></i>
-                            </div>
-                            <p>@item.Comment</p>
-                            <div class="client-info">
-                                <div class="client-image">
-                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/Admin/assets/img/profile-img.webp" : item.ImageUrl)" alt="@item.FullName">
-                                </div>
-                                <div class="client-details">
-                                    <h3>@item.FullName</h3>
-                                    <span class="position">@item.Position, @item.Company</span>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="ed-card h-100 d-flex flex-column justify-content-between gap-4">
+                            <p class="mb-0" style="color: var(--text-secondary); font-size: 14.5px; line-height: 1.7;">
+                                "@item.Comment"
+                            </p>
+                            <div class="d-flex align-items-center gap-3 pt-3" style="border-top: 1px solid var(--border-subtle);">
+                                <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/Admin/assets/img/profile-img.webp" : item.ImageUrl)"
+                                     alt="@item.FullName"
+                                     style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong);" />
+                                <div>
+                                    <div style="font-weight: 600; font-size: 14.5px; color: var(--text-primary);">@item.FullName</div>
+                                    <div style="font-size: 12.5px; color: var(--text-muted);">@item.Position, @item.Company</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    delayCounter += 100;
-                    if (delayCounter > 500) delayCounter = 0;
                 }
-                }
-       
+            </div>
         </div>
-    </div>
-</section>
-     }
+    </section>
+}

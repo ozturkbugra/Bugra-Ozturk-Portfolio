@@ -7,7 +7,7 @@
     <div class="page-header fx-page-header mb-4">
         <div>
             <h1 class="page-title text-primary">@Model.Title</h1>
-            <p class="fx-subtitle ">Projenin slider görsellerini ve teknik özellik listesini bu sayfadan yönetebilirsiniz.</p>
+            <p class="fx-subtitle">Projenin slider görsellerini ve teknik özellik listesini bu sayfadan yönetebilirsiniz.</p>
         </div>
         <div class="page-header-actions">
             <a class="btn btn-outline-secondary btn-sm" href="/Admin/Project">
@@ -29,28 +29,47 @@
     </div>
 
     <div class="row g-4">
+        <!-- Slider Görselleri (Toplu Yükleme + Ön İzleme + Kırpma) -->
         <div class="col-lg-6">
             <div class="card h-100 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center py-3">
                     <h5 class="card-title mb-0 fw-bold"><i class="bi bi-images me-2 text-success"></i>Slider Görselleri</h5>
                     <div>
-                        <input type="file" id="detailGalleryInput" accept="image/*" class="d-none" onchange="uploadSingleGalleryImage()" />
-                        <button class="btn btn-success btn-sm px-3" onclick="document.getElementById('detailGalleryInput').click()">
-                            <i class="bi bi-cloud-upload me-1"></i> Yeni Görsel Ekle
+                        <input type="file" id="detailGalleryInput" accept="image/*" multiple class="d-none" onchange="handleGallerySelection(this.files)" />
+                        <button type="button" class="btn btn-success btn-sm px-3" onclick="document.getElementById('detailGalleryInput').click()">
+                            <i class="bi bi-cloud-upload me-1"></i> Görsel Seç (Çoklu)
                         </button>
                     </div>
                 </div>
                 <div class="card-body">
-                    <div id="detailGalleryWrapper" class="row g-3">
+                    <!-- Ön İzleme & Kırpma Kuyruğu -->
+                    <div id="pendingGalleryContainer" class="mb-4 p-3 rounded border d-none" style="background: rgba(14, 165, 164, 0.06);">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-semibold small text-success">
+                                <i class="bi bi-eye me-1"></i> Yüklenecek Görseller (<span id="pendingCount">0</span>)
+                            </span>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearPendingGallery()">Temizle</button>
+                                <button type="button" id="btnUploadPending" class="btn btn-success btn-sm" onclick="uploadAllPendingGallery()">
+                                    <i class="bi bi-check2-all me-1"></i> Tümünü Yükle
+                                </button>
+                            </div>
+                        </div>
+                        <div id="pendingGalleryGrid" class="row g-2"></div>
                     </div>
+
+                    <!-- Mevcut Galeri Görselleri -->
+                    <div id="detailGalleryWrapper" class="row g-3"></div>
                 </div>
             </div>
         </div>
 
+        <!-- Proje Teknik Özellikleri (Ekle + Güncelle + Sil) -->
         <div class="col-lg-6">
             <div class="card h-100 shadow-sm">
-                <div class="card-header py-3">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0 fw-bold"><i class="bi bi-cpu me-2 text-primary"></i>Proje Teknik Özellikleri</h5>
+                    <span id="featureEditBadge" class="badge bg-warning text-dark d-none">Düzenleme Modu</span>
                 </div>
                 <div class="card-body">
                     <form id="featureForm" class="row g-2 mb-4 align-items-end" novalidate>
@@ -70,7 +89,12 @@
                             <input type="text" class="form-control" id="FeatureDescription" name="Description" placeholder="Detaylar..." maxlength="250" required />
                         </div>
                         <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100" id="btnFeatureSubmit">Ekle</button>
+                            <label class="form-label small fw-semibold text-secondary">Sıra</label>
+                            <input type="number" class="form-control" id="FeatureOrder" name="Order" value="0" min="0" />
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="btnCancelFeatureEdit" onclick="resetFeatureForm()">Vazgeç</button>
+                            <button type="submit" class="btn btn-primary btn-sm px-4" id="btnFeatureSubmit">Ekle</button>
                         </div>
                     </form>
 
@@ -82,11 +106,10 @@
                                     <th>Başlık</th>
                                     <th>Açıklama</th>
                                     <th class="text-center">Sıra</th>
-                                    <th class="text-end">İşlem</th>
+                                    <th class="text-end" style="width: 100px;">İşlem</th>
                                 </tr>
                             </thead>
-                            <tbody id="featureTableBody">
-                            </tbody>
+                            <tbody id="featureTableBody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -95,50 +118,224 @@
     </div>
 </div>
 
+<!-- Görsel Kırpma Modalı (Cropper.js) -->
+<div class="modal fade" id="cropGalleryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="bi bi-crop me-2 text-primary"></i>Görseli Kırp</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCropAspectRatio(16/9)">16:9 (Slider)</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCropAspectRatio(4/3)">4:3</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCropAspectRatio(1)">1:1</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setCropAspectRatio(NaN)">Serbest</button>
+                </div>
+                <div style="max-height: 460px; overflow: hidden; background: #111; border-radius: 8px;">
+                    <img id="cropTargetImage" src="" style="max-width: 100%; display: block;" alt="Kırpılacak görsel" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" onclick="applyCropToPending()">
+                    <i class="bi bi-check2 me-1"></i> Kırpmayı Uygula
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
         const currentActiveProjectId = "@Model.Id";
+        let pendingGalleryFiles = [];
+        let cropperInstance = null;
+        let currentCropIndex = -1;
+        let loadedFeaturesCache = [];
 
         document.addEventListener('DOMContentLoaded', function () {
             loadDetailGallery();
             loadDetailFeatures();
 
-                   document.getElementById('featureForm').addEventListener('submit', function (e) {
-            e.preventDefault();
+            document.getElementById('featureForm').addEventListener('submit', function (e) {
+                e.preventDefault();
 
-            const title = document.getElementById('FeatureTitle').value.trim();
-            const desc = document.getElementById('FeatureDescription').value.trim();
-            if (!title || !desc) return;
+                const title = document.getElementById('FeatureTitle').value.trim();
+                const desc = document.getElementById('FeatureDescription').value.trim();
+                if (!title || !desc) {
+                    showDetailToast("Lütfen başlık ve açıklama alanlarını doldurunuz!", false);
+                    return;
+                }
 
-            const formData = new FormData(this);
+                const formData = new FormData(this);
+                if (!document.getElementById('FeatureId').value) {
+                    formData.delete('Id');
+                }
 
-            if (!document.getElementById('FeatureId').value) {
-                formData.delete('Id');
+                fetch('/Admin/Project/SaveFeature', { method: 'POST', body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showDetailToast(data.message, true);
+                            resetFeatureForm();
+                            loadDetailFeatures();
+                        } else {
+                            showDetailToast(data.message, false);
+                        }
+                    })
+                    .catch(() => showDetailToast("Sistemsel bir hata oluştu!", false));
+            });
+
+            document.getElementById('cropGalleryModal').addEventListener('hidden.bs.modal', function () {
+                if (cropperInstance) {
+                    cropperInstance.destroy();
+                    cropperInstance = null;
+                }
+            });
+        });
+
+        /* ==================== TOPLU ÖN İZLEME & KIRPMA ==================== */
+        function handleGallerySelection(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            Array.from(fileList).forEach(file => {
+                const previewUrl = URL.createObjectURL(file);
+                pendingGalleryFiles.push({
+                    file: file,
+                    previewUrl: previewUrl,
+                    name: file.name
+                });
+            });
+            document.getElementById('detailGalleryInput').value = '';
+            renderPendingGallery();
+        }
+
+        function renderPendingGallery() {
+            const container = document.getElementById('pendingGalleryContainer');
+            const grid = document.getElementById('pendingGalleryGrid');
+            const countSpan = document.getElementById('pendingCount');
+
+            countSpan.textContent = pendingGalleryFiles.length;
+            grid.innerHTML = '';
+
+            if (pendingGalleryFiles.length === 0) {
+                container.classList.add('d-none');
+                return;
             }
 
-            fetch('/Admin/Project/SaveFeature', { method: 'POST', body: formData })
+            container.classList.remove('d-none');
+            pendingGalleryFiles.forEach((item, index) => {
+                const col = document.createElement('div');
+                col.className = 'col-sm-4 col-6';
+                col.innerHTML = `
+                    <div class="card p-1 border shadow-sm position-relative">
+                        <img src="${item.previewUrl}" class="rounded w-100" style="height: 96px; object-fit: cover;" />
+                        <div class="d-flex justify-content-between gap-1 mt-1">
+                            <button type="button" class="btn btn-outline-primary btn-sm flex-fill py-0" onclick="openCropModal(${index})" title="Kırp">
+                                <i class="bi bi-crop"></i> Kırp
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="removePendingItem(${index})" title="Kaldır">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+        }
+
+        function removePendingItem(index) {
+            URL.revokeObjectURL(pendingGalleryFiles[index].previewUrl);
+            pendingGalleryFiles.splice(index, 1);
+            renderPendingGallery();
+        }
+
+        function clearPendingGallery() {
+            pendingGalleryFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
+            pendingGalleryFiles = [];
+            renderPendingGallery();
+        }
+
+        function openCropModal(index) {
+            currentCropIndex = index;
+            const imgEl = document.getElementById('cropTargetImage');
+            imgEl.src = pendingGalleryFiles[index].previewUrl;
+
+            const modalEl = document.getElementById('cropGalleryModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            modalEl.addEventListener('shown.bs.modal', function onShown() {
+                modalEl.removeEventListener('shown.bs.modal', onShown);
+                if (cropperInstance) cropperInstance.destroy();
+                cropperInstance = new Cropper(imgEl, {
+                    aspectRatio: 16 / 9,
+                    viewMode: 1,
+                    autoCropArea: 0.9
+                });
+            });
+        }
+
+        function setCropAspectRatio(ratio) {
+            if (cropperInstance) {
+                cropperInstance.setAspectRatio(ratio);
+            }
+        }
+
+        function applyCropToPending() {
+            if (!cropperInstance || currentCropIndex < 0) return;
+
+            const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 1920, maxHeight: 1080 });
+            canvas.toBlob(function (blob) {
+                if (!blob) return;
+                const oldItem = pendingGalleryFiles[currentCropIndex];
+                URL.revokeObjectURL(oldItem.previewUrl);
+
+                const baseName = oldItem.name.replace(/\.[^/.]+$/, "");
+                const croppedFile = new File([blob], baseName + ".webp", { type: "image/webp" });
+                const newPreviewUrl = URL.createObjectURL(croppedFile);
+
+                pendingGalleryFiles[currentCropIndex] = {
+                    file: croppedFile,
+                    previewUrl: newPreviewUrl,
+                    name: croppedFile.name
+                };
+
+                renderPendingGallery();
+                bootstrap.Modal.getInstance(document.getElementById('cropGalleryModal')).hide();
+                showDetailToast("Görsel kırpıldı.", true);
+            }, "image/webp", 0.92);
+        }
+
+        function uploadAllPendingGallery() {
+            if (pendingGalleryFiles.length === 0) return;
+
+            const btn = document.getElementById('btnUploadPending');
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('projectId', currentActiveProjectId);
+            pendingGalleryFiles.forEach(item => {
+                formData.append('galleryFiles', item.file);
+            });
+
+            fetch('/Admin/Project/AddGalleryImages', { method: 'POST', body: formData })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
                         showDetailToast(data.message, true);
-
-                        document.getElementById('featureForm').reset();
-                        document.getElementById('FeatureId').value = '';
-                        document.getElementById('FeatureProjectId').value = currentActiveProjectId;
-                        document.getElementById('FeatureIconClass').value = 'bi bi-check2-circle';
-
-                        loadDetailFeatures();
+                        clearPendingGallery();
+                        loadDetailGallery();
                     } else {
                         showDetailToast(data.message, false);
                     }
                 })
-                .catch(err => {
-                    console.error("İstek hatası:", err);
-                    showDetailToast("Sistemsel bir hata oluştu!", false);
-                });
-        });
-        });
+                .catch(() => showDetailToast("Toplu yükleme sırasında hata oluştu!", false))
+                .finally(() => { btn.disabled = false; });
+        }
 
+        /* ==================== MEVCUT GALERİ ==================== */
         function loadDetailGallery() {
             fetch(`/Admin/Project/GetProjectById?id=${currentActiveProjectId}`)
                 .then(response => response.json())
@@ -168,27 +365,6 @@
                 });
         }
 
-        function uploadSingleGalleryImage() {
-            const fileInput = document.getElementById('detailGalleryInput');
-            if (fileInput.files.length === 0) return;
-
-            const formData = new FormData();
-            formData.append('projectId', currentActiveProjectId);
-            formData.append('galleryFile', fileInput.files[0]);
-
-            fetch('/Admin/Project/AddGalleryImage', { method: 'POST', body: formData })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        showDetailToast(data.message, true);
-                        loadDetailGallery();
-                    } else {
-                        showDetailToast(data.message, false);
-                    }
-                    fileInput.value = '';
-                });
-        }
-
         function deleteDetailGalleryImage(imageId) {
             if (confirm('Bu görseli sunucudan ve galeriden kalıcı olarak silmek istediğinize emin misiniz?')) {
                 const formData = new FormData();
@@ -207,27 +383,32 @@
             }
         }
 
+        /* ==================== TEKNİK ÖZELLİK EKLE / GÜNCELLE / SİL ==================== */
         function loadDetailFeatures() {
             fetch(`/Admin/Project/GetFeatures?projectId=${currentActiveProjectId}`)
                 .then(response => response.json())
                 .then(data => {
+                    loadedFeaturesCache = data || [];
                     const tbody = document.getElementById('featureTableBody');
                     tbody.innerHTML = '';
 
-                    if (data.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="5" class="text-center  py-4">Bu projeye ait teknik özellik eklenmemiş.</td></tr>';
+                    if (loadedFeaturesCache.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Bu projeye ait teknik özellik eklenmemiş.</td></tr>';
                         return;
                     }
 
-                    data.forEach(item => {
+                    loadedFeaturesCache.forEach(item => {
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
                             <td class="text-center"><i class="${item.iconClass} fs-5 text-primary"></i></td>
-                            <td class="">${item.title}</td>
-                            <td class=" small">${item.description}</td>
+                            <td>${item.title}</td>
+                            <td class="small">${item.description}</td>
                             <td class="text-center"><span class="badge bg-secondary">${item.order}</span></td>
-                            <td class="text-end">
-                                <button class="btn btn-outline-danger btn-sm p-1 px-2" onclick="deleteDetailFeature('${item.id}')" title="Sil">
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-outline-warning btn-sm p-1 px-2 me-1" onclick="editDetailFeature('${item.id}')" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm p-1 px-2" onclick="deleteDetailFeature('${item.id}')" title="Sil">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -235,6 +416,42 @@
                         tbody.appendChild(tr);
                     });
                 });
+        }
+
+        function editDetailFeature(featureId) {
+            const item = loadedFeaturesCache.find(x => x.id === featureId);
+            if (!item) return;
+
+            document.getElementById('FeatureId').value = item.id;
+            document.getElementById('FeatureIconClass').value = item.iconClass || 'bi bi-check2-circle';
+            document.getElementById('FeatureTitle').value = item.title;
+            document.getElementById('FeatureDescription').value = item.description;
+            document.getElementById('FeatureOrder').value = item.order || 0;
+
+            const submitBtn = document.getElementById('btnFeatureSubmit');
+            submitBtn.textContent = 'Güncelle';
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-warning');
+
+            document.getElementById('btnCancelFeatureEdit').classList.remove('d-none');
+            document.getElementById('featureEditBadge').classList.remove('d-none');
+            document.getElementById('FeatureTitle').focus();
+        }
+
+        function resetFeatureForm() {
+            document.getElementById('featureForm').reset();
+            document.getElementById('FeatureId').value = '';
+            document.getElementById('FeatureProjectId').value = currentActiveProjectId;
+            document.getElementById('FeatureIconClass').value = 'bi bi-check2-circle';
+            document.getElementById('FeatureOrder').value = '0';
+
+            const submitBtn = document.getElementById('btnFeatureSubmit');
+            submitBtn.textContent = 'Ekle';
+            submitBtn.classList.remove('btn-warning');
+            submitBtn.classList.add('btn-primary');
+
+            document.getElementById('btnCancelFeatureEdit').classList.add('d-none');
+            document.getElementById('featureEditBadge').classList.add('d-none');
         }
 
         function deleteDetailFeature(featureId) {

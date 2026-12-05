@@ -255,6 +255,34 @@ namespace BugraOzturkPortfolio.Business.Concrete
             return (true, "Galeri resmi başarıyla eklendi.");
         }
 
+        public async Task<(bool Success, string Message)> AddProjectGalleryImagesAsync(Guid projectId, List<string> imagePaths)
+        {
+            if (imagePaths == null || !imagePaths.Any())
+                return (false, "Yüklenecek görsel bulunamadı!");
+
+            var projectRepo = _unitOfWork.GetRepository<Project>();
+            var project = await projectRepo.GetByIdAsync(projectId);
+            if (project == null) return (false, "Proje bulunamadı!");
+
+            var imageRepo = _unitOfWork.GetRepository<ProjectImage>();
+            var allImages = await imageRepo.GetAllAsync();
+            var maxOrder = allImages.Where(x => x.ProjectId == projectId).Select(x => x.Order).DefaultIfEmpty(0).Max();
+
+            foreach (var path in imagePaths)
+            {
+                maxOrder++;
+                await imageRepo.AddAsync(new ProjectImage
+                {
+                    ProjectId = projectId,
+                    ImageUrl = path,
+                    Order = maxOrder
+                });
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+            return (true, $"{imagePaths.Count} görsel galeriye başarıyla eklendi.");
+        }
+
         public async Task<(bool Success, string Message)> DeleteProjectGalleryImageAsync(Guid imageId)
         {
             var imageRepo = _unitOfWork.GetRepository<ProjectImage>();
@@ -299,7 +327,23 @@ namespace BugraOzturkPortfolio.Business.Concrete
                 feature.IconClass = "bi bi-check2-circle";
 
             var repo = _unitOfWork.GetRepository<ProjectFeature>();
-            feature.Id = Guid.Empty;
+
+            if (feature.Id != Guid.Empty)
+            {
+                var existing = await repo.GetByIdAsync(feature.Id);
+                if (existing == null)
+                    return (false, "Güncellenecek özellik bulunamadı!");
+
+                existing.Title = feature.Title;
+                existing.Description = feature.Description;
+                existing.IconClass = feature.IconClass;
+                if (feature.Order > 0) existing.Order = feature.Order;
+                existing.UpdatedDate = DateTime.UtcNow;
+
+                repo.Update(existing);
+                await _unitOfWork.SaveChangesAsync();
+                return (true, "Proje özelliği başarıyla güncellendi.");
+            }
 
             if (feature.Order == 0)
             {

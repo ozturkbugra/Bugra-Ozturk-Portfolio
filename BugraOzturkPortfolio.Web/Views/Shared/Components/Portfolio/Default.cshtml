@@ -1,4 +1,4 @@
-﻿@model (List<Project> Projects, List<Category> Categories)
+﻿@model (List<Project> Projects, List<Category> Categories, int TotalCount, bool IsLimited)
 
 @{
     string GetSlug(string text)
@@ -7,115 +7,113 @@
         return text.Trim().ToLower()
             .Replace("ğ", "g").Replace("ü", "u").Replace("ş", "s")
             .Replace("ı", "i").Replace("ö", "o").Replace("ç", "c")
-            .Replace(".", "-")  
+            .Replace(".", "-")
             .Replace(" ", "-");
     }
 }
 
-<section id="portfolio" class="portfolio section">
-    <div class="container section-title" data-aos="fade-up">
-        <h2>Portfolyo</h2>
-        <p>Geliştirdiğim modern yazılım mimarileri, kurumsal çözümler ve projelerimin teknik detayları.</p>
-    </div>
+<section id="portfolio" class="ed-section">
+    <div class="ed-container">
+        <div class="ed-section-head">
+            <div class="ed-section-kicker">04 / PORTFOLYO</div>
+            <h2 class="ed-section-title">Seçili Projeler &amp; Mimariler</h2>
+            <p class="ed-section-subtitle">Geliştirdiğim modern yazılım mimarileri, kurumsal çözümler ve projelerimin teknik detayları.</p>
+        </div>
 
-    <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
-            <div class="row">
-                <div class="col-lg-3 filter-sidebar">
-                    <div class="filters-wrapper" data-aos="fade-right" data-aos-delay="150">
-                        <ul class="portfolio-filters isotope-filters">
-                            <li data-filter="*" class="filter-active">Tüm Projeler</li>
-                            @if (Model.Categories != null && Model.Categories.Any())
-                            {
-                                foreach (var cat in Model.Categories)
-                                {
-                                    <li data-filter=".filter-@GetSlug(cat.Name)">@cat.Name</li>
-                                }
-                            }
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="col-lg-9">
-                    <div class="row gy-4 portfolio-container isotope-container" data-aos="fade-up" data-aos-delay="200">
-                        @if (Model.Projects != null && Model.Projects.Any())
+        <div class="ed-portfolio-wrapper">
+            <ul class="ed-filter-bar" id="portfolioFilterBar">
+                <li data-filter="*" class="filter-active">Tüm Projeler</li>
+                @if (Model.Categories != null && Model.Categories.Any())
+                {
+                    foreach (var cat in Model.Categories)
+                    {
+                        var hasProjectInCat = Model.Projects.Any(p => p.CategoryMappings != null && p.CategoryMappings.Any(m => m.CategoryId == cat.Id));
+                        if (!Model.IsLimited || hasProjectInCat)
                         {
-                            foreach (var project in Model.Projects)
-                            {
-                                string filterClasses = string.Empty;
-                                string firstCategoryName = "Genel";
+                            <li data-filter="filter-@GetSlug(cat.Name)">@cat.Name</li>
+                        }
+                    }
+                }
+            </ul>
 
-                                if (project.CategoryMappings != null && project.CategoryMappings.Any() && Model.Categories != null)
-                                {
-                                    var matchedCategoryNames = Model.Categories
-                                        .Where(c => project.CategoryMappings.Any(m => m.CategoryId == c.Id))
-                                        .Select(c => "filter-" + GetSlug(c.Name))
-                                        .ToList();
+            <div class="row gy-4" id="portfolioGrid">
+                @if (Model.Projects != null && Model.Projects.Any())
+                {
+                    foreach (var project in Model.Projects)
+                    {
+                        string filterClasses = string.Empty;
+                        var matchedCats = new List<Category>();
 
-                                    filterClasses = string.Join(" ", matchedCategoryNames);
+                        if (project.CategoryMappings != null && project.CategoryMappings.Any() && Model.Categories != null)
+                        {
+                            matchedCats = Model.Categories
+                                .Where(c => project.CategoryMappings.Any(m => m.CategoryId == c.Id))
+                                .ToList();
 
-                                    var firstCat = Model.Categories.FirstOrDefault(c => project.CategoryMappings.Any(m => m.CategoryId == c.Id));
-                                    if (firstCat != null)
-                                    {
-                                        firstCategoryName = firstCat.Name;
-                                    }
-                                }
+                            filterClasses = string.Join(" ", matchedCats.Select(c => "filter-" + GetSlug(c.Name)));
+                        }
 
-                                <div class="col-lg-6 col-md-6 portfolio-item isotope-item @filterClasses">
-                                    <div class="portfolio-wrap portfolio-card">
-                                        <div class="portfolio-thumb">
-                                            <img src="@(!string.IsNullOrEmpty(project.CoverImageUrl) ? project.CoverImageUrl : "/UI/assets/img/portfolio/portfolio-1.webp")" class="img-fluid" alt="@project.Title" loading="lazy">
-                                            <div class="portfolio-overlay">
-                                                <div class="portfolio-links">
-                                                    <a href="@(!string.IsNullOrEmpty(project.CoverImageUrl) ? project.CoverImageUrl : "/UI/assets/img/portfolio/portfolio-1.webp")" class="glightbox" title="@project.Title"><i class="bi bi-arrows-fullscreen"></i></a>
-                                                    <a href="/proje/@project.Slug" title="Detayları Gör"><i class="bi bi-arrow-up-right"></i></a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="portfolio-card-body">
-                                            <div class="portfolio-categories">
-                                                @if (project.CategoryMappings != null && project.CategoryMappings.Any() && Model.Categories != null)
-                                                {
-                                                    var matchedCats = Model.Categories
-                                                        .Where(c => project.CategoryMappings.Any(m => m.CategoryId == c.Id))
-                                                        .Take(3)
-                                                        .ToList();
-                                                    foreach (var cat in matchedCats)
-                                                    {
-                                                        <span class="category-badge">@cat.Name</span>
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    <span class="category-badge">@firstCategoryName</span>
-                                                }
-                                            </div>
-                                            <h4 class="portfolio-card-title">
-                                                <a href="/proje/@project.Slug">@project.Title</a>
-                                            </h4>
-                                            @if (!string.IsNullOrWhiteSpace(project.ShortDescription))
+                        var coverImg = !string.IsNullOrWhiteSpace(project.CoverImageUrl)
+                            ? project.CoverImageUrl
+                            : "/UI/assets/img/portfolio/portfolio-1.webp";
+
+                        <div class="col-lg-4 col-md-6 ed-portfolio-item @filterClasses d-flex">
+                            <article class="ed-project-card">
+                                <a href="/proje/@project.Slug" class="ed-project-thumb d-block" aria-label="@project.Title detaylarına git">
+                                    <img src="@coverImg" alt="@project.Title" loading="lazy" />
+                                </a>
+
+                                <div class="ed-project-body">
+                                    <div class="ed-project-tags">
+                                        @if (matchedCats.Any())
+                                        {
+                                            foreach (var cat in matchedCats.Take(3))
                                             {
-                                                <p class="portfolio-card-desc">@project.ShortDescription</p>
+                                                <span class="ed-project-tag">@cat.Name</span>
                                             }
-                                            <div class="portfolio-card-footer">
-                                                <a href="/proje/@project.Slug" class="portfolio-detail-link">
-                                                    Detayları İncele <i class="bi bi-arrow-right"></i>
-                                                </a>
-                                                @if (!string.IsNullOrWhiteSpace(project.GithubUrl))
-                                                {
-                                                    <a href="@project.GithubUrl" target="_blank" class="portfolio-github-link" title="GitHub Kaynak Kodu">
-                                                        <i class="bi bi-github"></i>
-                                                    </a>
-                                                }
-                                            </div>
-                                        </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="ed-project-tag">Genel</span>
+                                        }
+                                    </div>
+
+                                    <h3 class="ed-project-title">
+                                        <a href="/proje/@project.Slug">@project.Title</a>
+                                    </h3>
+
+                                    @if (!string.IsNullOrWhiteSpace(project.ShortDescription))
+                                    {
+                                        <p class="ed-project-desc">@project.ShortDescription</p>
+                                    }
+
+                                    <div class="ed-project-footer">
+                                        <a href="/proje/@project.Slug" class="ed-project-link">
+                                            Detayları İncele <i class="bi bi-arrow-right"></i>
+                                        </a>
+
+                                        @if (!string.IsNullOrWhiteSpace(project.GithubUrl))
+                                        {
+                                            <a href="@project.GithubUrl" target="_blank" style="color: var(--text-secondary); font-size: 18px;" title="GitHub Kaynak Kodu" aria-label="GitHub Kaynak Kodu">
+                                                <i class="bi bi-github"></i>
+                                            </a>
+                                        }
                                     </div>
                                 </div>
-                            }
-                        }
-                    </div>
-                </div>
+                            </article>
+                        </div>
+                    }
+                }
             </div>
+
+            @if (Model.IsLimited)
+            {
+                <div class="text-center mt-5">
+                    <a href="/portfolyo" class="ed-btn-secondary">
+                        Tüm Projeleri Gör (@Model.TotalCount) <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            }
         </div>
     </div>
 </section>

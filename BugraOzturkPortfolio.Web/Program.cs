@@ -1,4 +1,4 @@
-using BugraOzturkPortfolio.Business.Abstract;
+﻿using BugraOzturkPortfolio.Business.Abstract;
 using BugraOzturkPortfolio.Business.Concrete;
 using BugraOzturkPortfolio.DataAccess.Context;
 using BugraOzturkPortfolio.DataAccess.Repositories.Abstract;
@@ -9,8 +9,10 @@ using BugraOzturkPortfolio.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,7 +66,29 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(10);
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json; charset=utf-8";
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            success = false,
+            message = "Çok fazla istek gönderdiniz. Lütfen 2 dakika bekleyip tekrar deneyin."
+        }, cancellationToken: token);
+    };
 
+    options.AddPolicy("ContactFormPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 3,
+                Window = TimeSpan.FromMinutes(2),
+                QueueLimit = 0
+            }));
+});
 
 var app = builder.Build();
 
@@ -77,7 +101,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
-app.UseRouting(); 
+app.UseRouting();
 
 var supportedCultures = new[] { new CultureInfo("tr-TR") };
 var localizationOptions = new RequestLocalizationOptions
@@ -88,6 +112,7 @@ var localizationOptions = new RequestLocalizationOptions
 };
 app.UseRequestLocalization(localizationOptions);
 
+app.UseRateLimiter();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -113,7 +138,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Seed data hatas�: {ex.Message}");
+        Console.WriteLine($"Seed data hatası: {ex.Message}");
     }
 }
 

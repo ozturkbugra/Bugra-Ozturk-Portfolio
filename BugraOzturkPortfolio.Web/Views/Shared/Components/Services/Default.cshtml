@@ -1,50 +1,27 @@
-﻿@using Microsoft.AspNetCore.Html
-@model List<Service>
+﻿@model List<Service>
 
-@{
-    HtmlString RenderServiceTitle(string title)
-    {
-        if (string.IsNullOrEmpty(title)) return new HtmlString(string.Empty);
+<section id="services" class="ed-section">
+    <div class="ed-container">
+        <div class="ed-section-head">
+            <div class="ed-section-kicker">05 / HİZMETLER</div>
+            <h2 class="ed-section-title">Neler Geliştiriyorum?</h2>
+            <p class="ed-section-subtitle">Uçtan uca yazılım geliştirme, sistem entegrasyonu ve performans odaklı çözümler.</p>
+        </div>
 
-        var words = title.Trim().Split(' ');
-        if (words.Length == 1) return new HtmlString(title);
-
-        var lastWord = words.Last();
-        var mainPart = string.Join(" ", words.Take(words.Length - 1));
-
-        return new HtmlString($"{mainPart} <span>{lastWord}</span>");
-    }
-}
-
-<section id="services" class="services section">
-    <div class="container section-title" data-aos="fade-up">
-        <h2>Hizmetler</h2>
-    </div>
-
-    <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row justify-content-center gy-4">
+        <div class="row gy-4">
             @if (Model != null && Model.Any())
             {
-                int delayCounter = 100;
-
                 foreach (var service in Model)
                 {
-                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="@delayCounter">
-                        <div class="service-card position-relative z-1 d-flex flex-column h-100 mb-0">
-                            <div class="service-icon align-self-start">
-                                <i class="@(string.IsNullOrEmpty(service.IconClass) ? "bi bi-activity" : service.IconClass)"></i>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="ed-card h-100 d-flex flex-column">
+                            <div class="ed-service-icon">
+                                <i class="@(string.IsNullOrWhiteSpace(service.IconClass) ? "bi bi-code-slash" : service.IconClass)"></i>
                             </div>
-                            <h3>
-                                @RenderServiceTitle(service.Title)
-                            </h3>
-                            <p class="flex-grow-1">
-                                @service.Description
-                            </p>
+                            <h3 class="ed-service-title">@service.Title</h3>
+                            <p class="ed-service-desc flex-grow-1">@service.Description</p>
                         </div>
                     </div>
-
-                    delayCounter += 100;
-                    if (delayCounter > 300) delayCounter = 100;
                 }
             }
         </div>

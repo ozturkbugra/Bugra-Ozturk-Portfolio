@@ -53,9 +53,29 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("FullName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("GithubUrl")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("HeroBadgeText")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("HeroExperienceSummary")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("HeroShortDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("HeroTechSummary")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
@@ -95,7 +115,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Abouts");
+                    b.ToTable("Abouts", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Category", b =>
@@ -128,7 +148,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.ContactMessage", b =>
@@ -188,7 +208,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ContactMessages");
+                    b.ToTable("ContactMessages", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Education", b =>
@@ -235,7 +255,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Educations");
+                    b.ToTable("Educations", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Experience", b =>
@@ -284,7 +304,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Experiences");
+                    b.ToTable("Experiences", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Project", b =>
@@ -353,7 +373,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Projects");
+                    b.ToTable("Projects", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.ProjectCategoryMapping", b =>
@@ -368,7 +388,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("ProjectCategoryMappings");
+                    b.ToTable("ProjectCategoryMappings", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.ProjectFeature", b =>
@@ -414,7 +434,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("ProjectFeatures");
+                    b.ToTable("ProjectFeatures", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.ProjectImage", b =>
@@ -450,7 +470,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("ProjectImages");
+                    b.ToTable("ProjectImages", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Service", b =>
@@ -490,7 +510,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Services");
+                    b.ToTable("Services", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.SiteScript", b =>
@@ -526,7 +546,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SiteScripts");
+                    b.ToTable("SiteScripts", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.SiteSetting", b =>
@@ -574,7 +594,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SiteSettings");
+                    b.ToTable("SiteSettings", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Skill", b =>
@@ -615,7 +635,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Skills");
+                    b.ToTable("Skills", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.Testimonial", b =>
@@ -665,7 +685,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Testimonials");
+                    b.ToTable("Testimonials", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.User", b =>
@@ -733,7 +753,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.VisitorLog", b =>
@@ -763,7 +783,7 @@ namespace BugraOzturkPortfolio.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("VisitorLogs");
+                    b.ToTable("VisitorLogs", (string)null);
                 });
 
             modelBuilder.Entity("BugraOzturkPortfolio.Entities.Concrete.ProjectCategoryMapping", b =>

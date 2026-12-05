@@ -8,7 +8,7 @@ namespace BugraOzturkPortfolio.Web.ViewComponents
     public class PortfolioViewComponent : ViewComponent
     {
         private readonly IProjectService _projectService;
-        private readonly ICategoryService _categoryService; 
+        private readonly ICategoryService _categoryService;
 
         public PortfolioViewComponent(IProjectService projectService, ICategoryService categoryService)
         {
@@ -16,18 +16,26 @@ namespace BugraOzturkPortfolio.Web.ViewComponents
             _categoryService = categoryService;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(int? limit = null)
         {
-            var projects = (await _projectService.GetAllProjectsWithRelationsAsync())
+            var allProjects = (await _projectService.GetAllProjectsWithRelationsAsync())
                 .Where(p => !p.IsDeleted)
                 .OrderBy(p => p.Order)
+                .ThenByDescending(p => p.CreatedDate)
                 .ToList();
 
-            var categories = (await _categoryService.GetAllCategoriesAsync()) 
+            int totalCount = allProjects.Count;
+            bool isLimited = limit.HasValue && totalCount > limit.Value;
+
+            var projects = isLimited
+                ? allProjects.Take(limit!.Value).ToList()
+                : allProjects;
+
+            var categories = (await _categoryService.GetAllCategoriesAsync())
                 .Where(c => !c.IsDeleted)
                 .ToList();
 
-            return View((Projects: projects, Categories: categories));
+            return View((Projects: projects, Categories: categories, TotalCount: totalCount, IsLimited: isLimited));
         }
     }
 }
