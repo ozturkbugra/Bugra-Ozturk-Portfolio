@@ -28,7 +28,7 @@
                                         @Model.Email
                                     </a>
                                 }
-                                if (!string.IsNullOrEmpty(Model.Phone))
+                                if (!string.IsNullOrWhiteSpace(Model.Phone) && Model.Phone.Trim() != "0")
                                 {
                                     var purePhone = Model.Phone.Replace(" ", "").Replace("-", "").Replace("(", "").Replace(")", "");
 
@@ -63,7 +63,7 @@
                         }
                         else
                         {
-                            <p>Yazılım geliştirme süreçleri ve modern mimariler üzerine odaklanarak kurumsal çözümler üreciyorum.</p>
+                            <p>Yazılım geliştirme süreçleri ve modern mimariler üzerine odaklanarak kurumsal çözümler üretiyorum.</p>
                         }
                     </div>
 

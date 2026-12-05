@@ -17,10 +17,17 @@
                                  class="img-fluid rounded-circle shadow-sm">
                         </div>
 
-                        <h3>Hakkımda</h3>
-                        <div class="resume-summary-text mb-4">
-                            @Html.Raw(Model.About.Description)
-                        </div>
+                        <h3>Profesyonel Özet</h3>
+                        <p class="resume-summary-text mb-3">
+                            @(string.IsNullOrWhiteSpace(Model.About.Title) ? "Full Stack .NET Developer" : Model.About.Title) olarak ölçeklenebilir kurumsal web uygulamaları, API mimarileri ve modern arayüzler geliştiriyorum.
+                        </p>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.About.CvUrl))
+                        {
+                            <a href="@Model.About.CvUrl" target="_blank" class="btn btn-sm btn-outline-light w-100 mb-4 rounded-pill">
+                                <i class="bi bi-download me-1"></i> Özgeçmişi İndir (PDF)
+                            </a>
+                        }
 
                         <h3 class="mt-4">İletişim Bilgileri</h3>
                         <ul class="contact-info list-unstyled">
@@ -32,7 +39,7 @@
                             {
                                 <li><i class="bi bi-envelope"></i> <a href="mailto:@Model.About.Email" class="text-decoration-none">@Model.About.Email</a></li>
                             }
-                            @if (!string.IsNullOrEmpty(Model.About.Phone))
+                            @if (!string.IsNullOrWhiteSpace(Model.About.Phone) && Model.About.Phone.Trim() != "0")
                             {
                                 var purePhone = Model.About.Phone.Replace(" ", "").Replace("-", "").Replace("(", "").Replace(")", "");
                                 if (!purePhone.StartsWith("+90") && purePhone.StartsWith("0"))

@@ -62,15 +62,51 @@
                                 }
 
                                 <div class="col-lg-6 col-md-6 portfolio-item isotope-item @filterClasses">
-                                    <div class="portfolio-wrap">
-                                        <img src="@(!string.IsNullOrEmpty(project.CoverImageUrl) ? project.CoverImageUrl : "/UI/assets/img/portfolio/portfolio-1.webp")" class="img-fluid" alt="@project.Title" loading="lazy">                                        <div class="portfolio-info">
-                                            <div class="content">
-                                                <span class="category">@firstCategoryName</span>
-                                                <h4>@project.Title</h4>
+                                    <div class="portfolio-wrap portfolio-card">
+                                        <div class="portfolio-thumb">
+                                            <img src="@(!string.IsNullOrEmpty(project.CoverImageUrl) ? project.CoverImageUrl : "/UI/assets/img/portfolio/portfolio-1.webp")" class="img-fluid" alt="@project.Title" loading="lazy">
+                                            <div class="portfolio-overlay">
                                                 <div class="portfolio-links">
-                                                    <a href="@(!string.IsNullOrEmpty(project.CoverImageUrl) ? project.CoverImageUrl : "/UI/assets/img/portfolio/portfolio-1.webp")" class="glightbox" title="@project.Title"><i class="bi bi-plus-lg"></i></a>
-                                                    <a href="/proje/@project.Slug" title="Detayları Gör"><i class="bi bi-arrow-right"></i></a>
+                                                    <a href="@(!string.IsNullOrEmpty(project.CoverImageUrl) ? project.CoverImageUrl : "/UI/assets/img/portfolio/portfolio-1.webp")" class="glightbox" title="@project.Title"><i class="bi bi-arrows-fullscreen"></i></a>
+                                                    <a href="/proje/@project.Slug" title="Detayları Gör"><i class="bi bi-arrow-up-right"></i></a>
                                                 </div>
+                                            </div>
+                                        </div>
+                                        <div class="portfolio-card-body">
+                                            <div class="portfolio-categories">
+                                                @if (project.CategoryMappings != null && project.CategoryMappings.Any() && Model.Categories != null)
+                                                {
+                                                    var matchedCats = Model.Categories
+                                                        .Where(c => project.CategoryMappings.Any(m => m.CategoryId == c.Id))
+                                                        .Take(3)
+                                                        .ToList();
+                                                    foreach (var cat in matchedCats)
+                                                    {
+                                                        <span class="category-badge">@cat.Name</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="category-badge">@firstCategoryName</span>
+                                                }
+                                            </div>
+                                            <h4 class="portfolio-card-title">
+                                                <a href="/proje/@project.Slug">@project.Title</a>
+                                            </h4>
+                                            @if (!string.IsNullOrWhiteSpace(project.ShortDescription))
+                                            {
+                                                <p class="portfolio-card-desc">@project.ShortDescription</p>
+                                            }
+                                            <div class="portfolio-card-footer">
+                                                <a href="/proje/@project.Slug" class="portfolio-detail-link">
+                                                    Detayları İncele <i class="bi bi-arrow-right"></i>
+                                                </a>
+                                                @if (!string.IsNullOrWhiteSpace(project.GithubUrl))
+                                                {
+                                                    <a href="@project.GithubUrl" target="_blank" class="portfolio-github-link" title="GitHub Kaynak Kodu">
+                                                        <i class="bi bi-github"></i>
+                                                    </a>
+                                                }
                                             </div>
                                         </div>
                                     </div>

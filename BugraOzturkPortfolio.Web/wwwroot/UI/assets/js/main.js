@@ -15,11 +15,19 @@
   const headerToggleBtn = document.querySelector('.header-toggle');
 
   function headerToggle() {
-    document.querySelector('#header').classList.toggle('header-show');
-    headerToggleBtn.classList.toggle('bi-list');
-    headerToggleBtn.classList.toggle('bi-x');
+    const headerEl = document.querySelector('#header');
+    if (!headerEl || !headerToggleBtn) return;
+    const isShown = headerEl.classList.toggle('header-show');
+    headerToggleBtn.setAttribute('aria-expanded', isShown ? 'true' : 'false');
+    const iconEl = headerToggleBtn.classList.contains('bi') ? headerToggleBtn : headerToggleBtn.querySelector('.bi');
+    if (iconEl) {
+      iconEl.classList.toggle('bi-list');
+      iconEl.classList.toggle('bi-x');
+    }
   }
-  headerToggleBtn.addEventListener('click', headerToggle);
+  if (headerToggleBtn) {
+    headerToggleBtn.addEventListener('click', headerToggle);
+  }
 
   /**
    * Hide mobile nav on same-page/hash links
@@ -81,9 +89,10 @@
    */
   function aosInit() {
     AOS.init({
-      duration: 600,
-      easing: 'ease-in-out',
+      duration: 450,
+      easing: 'ease-out',
       once: true,
+      offset: 40,
       mirror: false
     });
   }
